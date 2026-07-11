@@ -4,7 +4,7 @@ LocalTraffic is a research-stage project for an original first-person motorcycle
 
 ## Current status
 
-Research and architecture are complete. The M1 technical proof of concept now exists under `game/`, targeting **Godot 4.7-stable**, typed GDScript, the Mobile renderer, and Windows desktop. Runtime validation remains pending on a machine with Godot 4.7-stable installed; see `docs/17-m1-implementation-report.md`. Android is a later milestone. Any move to a 4.7 maintenance release requires a stable release (never RC, beta, or dev), changelog review, a project backup or Git checkpoint, automated validation, and a successful playable smoke test.
+Research and architecture are complete. The M1.1 gameplay-feel prototype now exists under `game/`, targeting **Godot 4.7-stable**, typed GDScript, the Mobile renderer, and Windows desktop. Compatibility-renderer import, 36 automated checks, smoke testing, and rendered-frame inspection pass; interactive manual validation remains pending. See `docs/18-m1-1-gameplay-feel-report.md`. Android is a later milestone. Any move to a 4.7 maintenance release requires a stable release (never RC, beta, or dev), changelog review, a project backup or Git checkpoint, automated validation, and a successful playable smoke test.
 
 Start with [project scope](docs/00-project-scope.md), [final research summary](docs/15-final-research-summary.md), [architecture decisions](DECISIONS.md), and [agent rules](AGENTS.md). Sources are indexed in [SOURCES.md](sources/SOURCES.md).
 

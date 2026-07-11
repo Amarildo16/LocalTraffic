@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/run_controller.gd" id="1_run"]
 [ext_resource type="Resource" path="res://resources/default_run_config.tres" id="2_config"]
@@ -15,6 +15,10 @@ background_color = Color(0.29, 0.48, 0.66, 1)
 ambient_light_source = 3
 ambient_light_color = Color(0.72, 0.78, 0.86, 1)
 ambient_light_energy = 0.75
+fog_enabled = true
+fog_light_color = Color(0.45, 0.56, 0.64, 1)
+fog_density = 0.008
+fog_sky_affect = 0.45
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
 bg_color = Color(0.02, 0.03, 0.04, 0.82)
@@ -26,6 +30,12 @@ corner_radius_bottom_left = 5
 [sub_resource type="LabelSettings" id="LabelSettings"]
 font_size = 17
 font_color = Color(0.88, 0.95, 1, 1)
+
+[sub_resource type="LabelSettings" id="FeedbackLabelSettings"]
+font_size = 30
+font_color = Color(1, 0.86, 0.22, 1)
+outline_size = 5
+outline_color = Color(0.03, 0.04, 0.05, 0.9)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_run")
@@ -55,6 +65,16 @@ config = ExtResource("2_config")
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("8_overlay")
 
+[node name="CrashFlash" type="ColorRect" parent="DebugOverlay"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.8, 0.02, 0.01, 0)
+
 [node name="Panel" type="PanelContainer" parent="DebugOverlay"]
 offset_left = 16.0
 offset_top = 16.0
@@ -71,3 +91,14 @@ theme_override_constants/margin_bottom = 10
 [node name="Label" type="Label" parent="DebugOverlay/Panel/Margin"]
 label_settings = SubResource("LabelSettings")
 text = "LocalTraffic M1 starting..."
+
+[node name="FeedbackLabel" type="Label" parent="DebugOverlay"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 86.0
+offset_bottom = 132.0
+grow_horizontal = 2
+text = "NEAR MISS"
+label_settings = SubResource("FeedbackLabelSettings")
+horizontal_alignment = 1

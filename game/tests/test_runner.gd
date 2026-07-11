@@ -10,12 +10,14 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_speed()
+	_test_steering_and_camera_math()
 	_test_distance()
 	_test_lane_centers()
 	_test_relative_speed_and_gap()
 	_test_swept_collision()
 	_test_near_miss()
 	_test_pool_reset()
+	_test_crash_transition_and_debug_request()
 	_test_deterministic_seed()
 	print("M1 tests: %d checks, %d failures" % [checks, failures])
 	_cleanup_test_instances()
@@ -46,6 +48,13 @@ func _test_speed() -> void:
 	_check(is_equal_approx(MotorcycleController.calculate_speed(44.0, 1.0, true, false, 0.0, 45.0, 12.0, 22.0, 2.0), 45.0), "speed clamps to maximum")
 	_check(is_equal_approx(MotorcycleController.calculate_speed(10.0, 0.5, true, false, 0.0, 45.0, 12.0, 22.0, 2.0), 16.0), "acceleration integrates")
 	_check(is_equal_approx(MotorcycleController.calculate_speed(10.0, 0.5, false, true, 0.0, 45.0, 12.0, 22.0, 2.0), 0.0), "braking clamps to minimum")
+
+func _test_steering_and_camera_math() -> void:
+	_check(is_equal_approx(MotorcycleController.smooth_steering(0.0, 1.0, 2.0, 0.25), 0.5), "steering response interpolates")
+	_check(is_equal_approx(MotorcycleController.smooth_steering(0.8, 0.0, 4.0, 0.25), 0.0), "steering recovers to center")
+	_check(is_equal_approx(MotorcycleController.calculate_target_fov(0.0, 40.0, 70.0, 82.0), 70.0), "FOV clamps at minimum")
+	_check(is_equal_approx(MotorcycleController.calculate_target_fov(80.0, 40.0, 70.0, 82.0), 82.0), "FOV clamps at maximum")
+	_check(is_equal_approx(MotorcycleController.calculate_lean_radians(2.0, 10.0), deg_to_rad(-10.0)), "visual lean clamps")
 
 func _test_distance() -> void:
 	_check(is_equal_approx(RunController.accumulate_distance(5.0, 20.0, 0.5), 15.0), "distance uses metres per second")
@@ -82,6 +91,20 @@ func _test_pool_reset() -> void:
 	vehicle.activate(1, 0.0, -100.0, 20.0)
 	vehicle.deactivate()
 	_check(not vehicle.active and not vehicle.visible and vehicle.lane_index == -1, "pooled vehicle resets")
+	_check(vehicle.appearance_index == 0, "pooled vehicle appearance state resets")
+
+func _test_crash_transition_and_debug_request() -> void:
+	_check(RunController.collision_transition(RunController.RunState.RUNNING) == RunController.RunState.CRASHED, "collision enters crash once")
+	_check(RunController.collision_transition(RunController.RunState.CRASHED) == RunController.RunState.CRASHED, "repeated collision does not retrigger state")
+	var manager := _track_node(TrafficManager.new()) as TrafficManager
+	var config := _retain_ref_counted(RunConfig.new()) as RunConfig
+	manager.config = config
+	var vehicle := TrafficVehicle.new()
+	manager.add_child(vehicle)
+	manager.pool.append(vehicle)
+	vehicle.deactivate()
+	_check(manager.request_debug_near_miss(0.0, 30.0), "debug near-miss request uses available pool")
+	_check(vehicle.active and vehicle.near_miss.state == NearMissDetector.State.ELIGIBLE, "debug request does not directly award near miss")
 
 func _test_deterministic_seed() -> void:
 	var first := _retain_ref_counted(RandomNumberGenerator.new()) as RandomNumberGenerator

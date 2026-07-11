@@ -1,18 +1,69 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/traffic_vehicle.gd" id="1_vehicle"]
 
-[sub_resource type="StandardMaterial3D" id="VehicleMaterial"]
-albedo_color = Color(0.82, 0.24, 0.12, 1)
-metallic = 0.15
-roughness = 0.48
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.12, 0.38, 0.72, 1)
+roughness = 0.45
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.72, 0.16, 0.1, 1)
+roughness = 0.45
+[sub_resource type="StandardMaterial3D" id="Green"]
+albedo_color = Color(0.12, 0.5, 0.28, 1)
+roughness = 0.45
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.78, 0.5, 0.08, 1)
+roughness = 0.45
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.025, 0.03, 0.035, 1)
+roughness = 0.8
+[sub_resource type="StandardMaterial3D" id="RearLight"]
+albedo_color = Color(1, 0.04, 0.02, 1)
+shading_mode = 0
 
-[sub_resource type="BoxMesh" id="VehicleMesh"]
-material = SubResource("VehicleMaterial")
-size = Vector3(1.8, 1.5, 4.2)
+[sub_resource type="BoxMesh" id="BodyMesh"]
+size = Vector3(1.8, 0.75, 4.2)
+[sub_resource type="BoxMesh" id="CabinMesh"]
+size = Vector3(1.48, 0.75, 2.05)
+[sub_resource type="CylinderMesh" id="WheelMesh"]
+material = SubResource("Dark")
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.22
+radial_segments = 10
+[sub_resource type="BoxMesh" id="LightMesh"]
+material = SubResource("RearLight")
+size = Vector3(0.42, 0.18, 0.06)
 
 [node name="TrafficVehicle" type="Node3D"]
 script = ExtResource("1_vehicle")
+appearance_materials = Array[Material]([SubResource("Blue"), SubResource("Red"), SubResource("Green"), SubResource("Gold")])
 
 [node name="Body" type="MeshInstance3D" parent="."]
-mesh = SubResource("VehicleMesh")
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("BodyMesh")
+[node name="Cabin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, -0.25)
+mesh = SubResource("CabinMesh")
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.92, -0.52, -1.25)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("WheelMesh")
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, -0.52, -1.25)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("WheelMesh")
+[node name="WheelRL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.92, -0.52, 1.25)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("WheelMesh")
+[node name="WheelRR" type="MeshInstance3D" parent="."]
+position = Vector3(0.92, -0.52, 1.25)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("WheelMesh")
+[node name="RearLightL" type="MeshInstance3D" parent="."]
+position = Vector3(-0.52, 0.0, 2.13)
+mesh = SubResource("LightMesh")
+[node name="RearLightR" type="MeshInstance3D" parent="."]
+position = Vector3(0.52, 0.0, 2.13)
+mesh = SubResource("LightMesh")

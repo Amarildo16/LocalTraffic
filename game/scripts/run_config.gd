@@ -8,6 +8,10 @@ extends Resource
 @export var brake_strength_mps2: float = 22.0
 @export var passive_drag_mps2: float = 2.0
 @export var steering_speed_mps: float = 7.5
+@export var steering_response_speed: float = 10.0
+@export var steering_recovery_speed: float = 14.0
+@export var lateral_response_speed: float = 12.0
+@export_range(0.5, 3.0, 0.05) var steering_response_curve: float = 1.15
 @export var player_half_width_m: float = 0.45
 @export var player_half_length_m: float = 1.1
 
@@ -42,7 +46,24 @@ extends Resource
 @export var camera_base_fov: float = 72.0
 @export var camera_max_fov: float = 82.0
 @export var visual_lean_degrees: float = 10.0
+@export var maximum_camera_roll_degrees: float = 3.0
+@export var lean_response_speed: float = 8.0
+@export var lean_recovery_speed: float = 11.0
+@export var fov_interpolation_speed: float = 5.0
+@export var high_speed_vibration_threshold: float = 0.72
+@export var high_speed_vibration_strength_m: float = 0.008
+@export var cockpit_bob_strength_m: float = 0.006
 @export var enable_visual_effects: bool = true
+
+@export_group("Feedback and debug")
+@export var collision_feedback_duration_s: float = 0.28
+@export var collision_camera_kick_degrees: float = 2.5
+@export var near_miss_feedback_duration_s: float = 0.7
+@export var debug_near_miss_scenario_enabled: bool = true
+@export var debug_near_miss_spawn_distance_m: float = 42.0
+@export var environment_fog_enabled: bool = true
+@export var environment_fog_density: float = 0.008
+@export var procedural_audio_enabled: bool = false
 
 @export_group("Run")
 @export var random_seed: int = 104729
@@ -56,3 +77,6 @@ func road_half_width() -> float:
 func validate() -> bool:
 	return lane_count >= 3 and road_segment_count >= 3 and traffic_pool_size > 0 \
 		and maximum_speed_mps > minimum_speed_mps and traffic_max_speed_mps >= traffic_min_speed_mps
+
+func shaped_steering(raw_input: float) -> float:
+	return signf(raw_input) * pow(absf(clampf(raw_input, -1.0, 1.0)), steering_response_curve)

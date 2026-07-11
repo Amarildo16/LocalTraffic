@@ -50,6 +50,10 @@ quit={
 "events": [Object(InputEventKey,"physical_keycode":4194305)]
 }
 
+debug_near_miss_scenario={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194340)]
+}
 [physics]
 
 common/physics_ticks_per_second=60

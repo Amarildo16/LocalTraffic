@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/road_segment.gd" id="1_road"]
 
@@ -22,12 +22,32 @@ size = Vector3(0.12, 0.025, 4)
 material = SubResource("LineMaterial")
 size = Vector3(0.18, 0.03, 60)
 
+[sub_resource type="StandardMaterial3D" id="ShoulderMaterial"]
+albedo_color = Color(0.24, 0.28, 0.2, 1)
+roughness = 1.0
+[sub_resource type="BoxMesh" id="ShoulderMesh"]
+material = SubResource("ShoulderMaterial")
+size = Vector3(3.0, 0.12, 60)
+[sub_resource type="StandardMaterial3D" id="PostMaterial"]
+albedo_color = Color(0.86, 0.9, 0.82, 1)
+roughness = 0.8
+[sub_resource type="BoxMesh" id="PostMesh"]
+material = SubResource("PostMaterial")
+size = Vector3(0.16, 1.2, 0.16)
+
 [node name="RoadSegment" type="Node3D"]
 script = ExtResource("1_road")
 
 [node name="Road" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.15, 0)
 mesh = SubResource("RoadMesh")
+
+[node name="LeftShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(-6.75, -0.2, 0)
+mesh = SubResource("ShoulderMesh")
+[node name="RightShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(6.75, -0.2, 0)
+mesh = SubResource("ShoulderMesh")
 
 [node name="LeftEdge" type="MeshInstance3D" parent="."]
 position = Vector3(-5.15, -0.03, 0)
@@ -69,3 +89,29 @@ mesh = SubResource("LaneLineMesh")
 [node name="R0E" type="MeshInstance3D" parent="Dashes"]
 position = Vector3(1.75, -0.03, 24)
 mesh = SubResource("LaneLineMesh")
+
+[node name="RoadsidePosts" type="Node3D" parent="."]
+[node name="LP0" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(-6.0, 0.45, -22)
+mesh = SubResource("PostMesh")
+[node name="RP0" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(6.0, 0.45, -22)
+mesh = SubResource("PostMesh")
+[node name="LP1" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(-6.0, 0.45, -7)
+mesh = SubResource("PostMesh")
+[node name="RP1" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(6.0, 0.45, -7)
+mesh = SubResource("PostMesh")
+[node name="LP2" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(-6.0, 0.45, 8)
+mesh = SubResource("PostMesh")
+[node name="RP2" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(6.0, 0.45, 8)
+mesh = SubResource("PostMesh")
+[node name="LP3" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(-6.0, 0.45, 23)
+mesh = SubResource("PostMesh")
+[node name="RP3" type="MeshInstance3D" parent="RoadsidePosts"]
+position = Vector3(6.0, 0.45, 23)
+mesh = SubResource("PostMesh")

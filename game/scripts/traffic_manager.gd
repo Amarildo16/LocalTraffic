@@ -77,7 +77,32 @@ func _spawn_vehicle_at(spawn_z: float) -> bool:
 		return false
 	var lane_index: int = candidate_lanes[rng.randi_range(0, candidate_lanes.size() - 1)]
 	var speed: float = rng.randf_range(config.traffic_min_speed_mps, config.traffic_max_speed_mps)
-	vehicle.activate(lane_index, config.lane_center(lane_index), spawn_z, speed)
+	vehicle.activate(lane_index, config.lane_center(lane_index), spawn_z, speed, rng.randi_range(0, 3))
+	return true
+
+func request_debug_near_miss(player_x: float, player_speed_mps: float) -> bool:
+	if not config.debug_near_miss_scenario_enabled:
+		return false
+	var vehicle: TrafficVehicle = _available_vehicle()
+	if vehicle == null:
+		pool_misses += 1
+		return false
+	var nearest_lane: int = 0
+	var nearest_distance: float = INF
+	var found_lane: bool = false
+	for lane in config.lane_count:
+		var distance: float = absf(config.lane_center(lane) - player_x)
+		if distance < nearest_distance and lane_has_gap(lane, -config.debug_near_miss_spawn_distance_m, config.traffic_minimum_gap_m):
+			nearest_distance = distance
+			nearest_lane = lane
+			found_lane = true
+	if not found_lane:
+		return false
+	var scenario_speed: float = minf(config.traffic_min_speed_mps, maxf(player_speed_mps - config.near_miss_minimum_relative_speed_mps, 0.0))
+	vehicle.activate(
+		nearest_lane, config.lane_center(nearest_lane), -config.debug_near_miss_spawn_distance_m,
+		scenario_speed, rng.randi_range(0, 3)
+	)
 	return true
 
 func _available_vehicle() -> TrafficVehicle:

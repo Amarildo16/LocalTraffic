@@ -10,6 +10,10 @@ Goal: approve scope, ADRs, sources, licensing policy, architecture, and risks. D
 
 Goal: retire feasibility risks with the minimal architecture in `docs/16-poc-implementation-plan.md`: greybox controller, recycled road, pools, traffic, swept collision, near misses, and instrumentation. Static project/path checks and lightweight tests are present. Dependencies: Godot 4.7-stable for import, parsing, smoke, and soak validation. Remaining risks: unverified runtime feel, scene parsing, seams, tunneling behavior, and frame spikes. Acceptance still requires the seeded smoke/soak and measured performance gates in `docs/17-m1-implementation-report.md`. Do not add scoring polish, production art, or speculative abstraction layers.
 
+### M1.1 — Gameplay feel and readability
+
+**Status: Implemented and automated/render validated; interactive manual checklist pending.** Steering/camera smoothing, primitive cockpit/traffic detail, road reference objects, conservative fog, crash feedback, real-path F9 near-miss support, and 36 clean checks are complete. See `docs/18-m1-1-gameplay-feel-report.md`.
+
 ## M2 — Playable MVP
 
 Goal: satisfy `mvp-acceptance-criteria.md`. Dependencies: M1 gates. Risks: fairness and state bugs. Acceptance: complete criteria and 30-minute soak. Do not add garage, missions, progression, Android, or monetization.

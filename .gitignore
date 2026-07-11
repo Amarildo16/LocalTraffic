@@ -1,0 +1,39 @@
+# Godot 4 generated/imported data
+.godot/
+*.tmp
+
+# Mono/C# output if introduced by an approved ADR
+.mono/
+data_*/
+
+# Builds and exports
+build/
+builds/
+export/
+exports/
+*.apk
+*.aab
+*.exe
+*.pck
+
+# IDE/OS
+.idea/
+.vscode/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+export_credentials.cfg
+
+# External research cache: never product source
+references/repos/*
+!references/repos/.gitkeep

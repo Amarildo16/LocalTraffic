@@ -2,6 +2,8 @@ extends SceneTree
 
 var failures: int = 0
 var checks: int = 0
+var tracked_nodes: Array[Node] = []
+var retained_ref_counted: Array[RefCounted] = []
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -16,7 +18,23 @@ func _run() -> void:
 	_test_pool_reset()
 	_test_deterministic_seed()
 	print("M1 tests: %d checks, %d failures" % [checks, failures])
+	_cleanup_test_instances()
 	quit(failures)
+
+func _track_node(node: Node) -> Node:
+	tracked_nodes.append(node)
+	return node
+
+func _retain_ref_counted(value: RefCounted) -> RefCounted:
+	retained_ref_counted.append(value)
+	return value
+
+func _cleanup_test_instances() -> void:
+	for node in tracked_nodes:
+		if is_instance_valid(node):
+			node.free()
+	tracked_nodes.clear()
+	retained_ref_counted.clear()
 
 func _check(condition: bool, message: String) -> void:
 	checks += 1
@@ -33,7 +51,7 @@ func _test_distance() -> void:
 	_check(is_equal_approx(RunController.accumulate_distance(5.0, 20.0, 0.5), 15.0), "distance uses metres per second")
 
 func _test_lane_centers() -> void:
-	var config := RunConfig.new()
+	var config := _retain_ref_counted(RunConfig.new()) as RunConfig
 	_check(is_equal_approx(config.lane_center(0), -3.5), "left lane center")
 	_check(is_equal_approx(config.lane_center(1), 0.0), "middle lane center")
 	_check(is_equal_approx(config.lane_center(2), 3.5), "right lane center")
@@ -48,26 +66,26 @@ func _test_swept_collision() -> void:
 	_check(not TrafficManager.swept_collision(0.0, 0.45, 1.1, 3.5, 0.9, 2.1, -8.0, 8.0), "adjacent lane does not collide")
 
 func _test_near_miss() -> void:
-	var config := RunConfig.new()
-	var detector := NearMissDetector.new()
+	var config := _retain_ref_counted(RunConfig.new()) as RunConfig
+	var detector := _retain_ref_counted(NearMissDetector.new()) as NearMissDetector
 	detector.reset(1)
 	_check(not detector.update(-6.0, -3.0, 1.2, 10.0, 0.1, false, config), "near miss enters without scoring")
 	_check(not detector.update(-3.0, 1.0, 1.2, 10.0, 0.1, false, config), "near miss passes without early score")
 	_check(detector.update(1.0, 6.0, 1.2, 10.0, 0.1, false, config), "near miss scores on valid exit")
 	_check(not detector.update(6.0, 7.0, 1.2, 10.0, 0.1, false, config), "near miss is one-shot")
-	var fast_detector := NearMissDetector.new()
+	var fast_detector := _retain_ref_counted(NearMissDetector.new()) as NearMissDetector
 	fast_detector.reset(2)
 	_check(fast_detector.update(-6.0, 6.0, 1.2, 12.0, 0.1, false, config), "swept near miss survives a full-zone crossing")
 
 func _test_pool_reset() -> void:
-	var vehicle := TrafficVehicle.new()
+	var vehicle := _track_node(TrafficVehicle.new()) as TrafficVehicle
 	vehicle.activate(1, 0.0, -100.0, 20.0)
 	vehicle.deactivate()
 	_check(not vehicle.active and not vehicle.visible and vehicle.lane_index == -1, "pooled vehicle resets")
 
 func _test_deterministic_seed() -> void:
-	var first := RandomNumberGenerator.new()
-	var second := RandomNumberGenerator.new()
+	var first := _retain_ref_counted(RandomNumberGenerator.new()) as RandomNumberGenerator
+	var second := _retain_ref_counted(RandomNumberGenerator.new()) as RandomNumberGenerator
 	first.seed = 104729
 	second.seed = 104729
 	for _index in 8:

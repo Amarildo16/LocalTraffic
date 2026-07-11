@@ -42,6 +42,12 @@ Values are centralized in `RunConfig` and `default_run_config.tres`: 0–45 m/s 
 
 The small `SceneTree` runner checks speed clamping, acceleration, braking, distance integration, lane centers, relative speed, spawn gaps, swept tunnelling detection, adjacent-lane non-collision, near-miss transitions, one-shot scoring, pooled vehicle reset, and deterministic RNG sequences. No external framework is used.
 
+### Headless cleanup correction
+
+Godot 4.7-stable verbose execution initially reported six leaked ObjectDB instances, including a standalone `TrafficVehicle`/`Node3D`, its script resources, and a retained `NearMissDetector`/`RefCounted`. The runner now centrally tracks every test-created standalone Node and retained RefCounted value. After all assertions—whether passing or failing—it immediately calls `free()` on valid standalone nodes, clears the node array, and clears the retained RefCounted array before calling `quit()`. No test-created node is added to the SceneTree, so deferred `queue_free()` and a frame wait are neither required nor used.
+
+The corrected verbose run used `C:\Tools\Godot\Godot_v4.7-stable_win64.exe` (`4.7.stable.official.5b4e0cb0f`) with the Compatibility renderer. It completed 26 checks with zero failures and exit code 0. The resulting log contains no ObjectDB leak warning, resource-still-in-use warning, leaked Node3D, leaked RefCounted, parser error, or runtime error.
+
 Intended command when Godot is available:
 
 ```powershell

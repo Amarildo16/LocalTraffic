@@ -6,7 +6,9 @@ Goal: approve scope, ADRs, sources, licensing policy, architecture, and risks. D
 
 ## M1 — Technical proof of concept
 
-Goal: retire feasibility risks with the minimal architecture in `docs/16-poc-implementation-plan.md`: greybox controller, recycled road, pools, traffic, collision, and instrumentation. Dependencies: explicit approval and Godot 4.7-stable. Risks: feel, seams, tunneling, frame spikes. Acceptance: seeded 10-minute run, clean restart, continuous road, constraint tests, and measured performance. Do not add scoring polish, production art, or speculative abstraction layers.
+**Status: Implemented; runtime validation pending Godot 4.7-stable availability.**
+
+Goal: retire feasibility risks with the minimal architecture in `docs/16-poc-implementation-plan.md`: greybox controller, recycled road, pools, traffic, swept collision, near misses, and instrumentation. Static project/path checks and lightweight tests are present. Dependencies: Godot 4.7-stable for import, parsing, smoke, and soak validation. Remaining risks: unverified runtime feel, scene parsing, seams, tunneling behavior, and frame spikes. Acceptance still requires the seeded smoke/soak and measured performance gates in `docs/17-m1-implementation-report.md`. Do not add scoring polish, production art, or speculative abstraction layers.
 
 ## M2 — Playable MVP
 

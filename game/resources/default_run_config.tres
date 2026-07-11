@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="RunConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/run_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+minimum_speed_mps = 0.0
+maximum_speed_mps = 45.0
+acceleration_mps2 = 12.0
+brake_strength_mps2 = 22.0
+passive_drag_mps2 = 2.0
+steering_speed_mps = 7.5
+player_half_width_m = 0.45
+player_half_length_m = 1.1
+lane_count = 3
+lane_width_m = 3.5
+road_width_m = 10.5
+road_segment_length_m = 60.0
+road_segment_count = 5
+traffic_pool_size = 12
+traffic_spawn_distance_m = 150.0
+traffic_despawn_distance_m = 20.0
+traffic_minimum_gap_m = 24.0
+traffic_min_speed_mps = 10.0
+traffic_max_speed_mps = 25.0
+traffic_half_width_m = 0.9
+traffic_half_length_m = 2.1
+initial_active_traffic = 7
+safety_horizon_m = 80.0
+minimum_reaction_time_s = 2.0
+maximum_closing_speed_mps = 35.0
+near_miss_lateral_threshold_m = 1.55
+near_miss_longitudinal_threshold_m = 5.0
+near_miss_minimum_relative_speed_mps = 4.0
+near_miss_timeout_s = 2.0
+camera_base_fov = 72.0
+camera_max_fov = 82.0
+visual_lean_degrees = 10.0
+enable_visual_effects = true
+random_seed = 104729

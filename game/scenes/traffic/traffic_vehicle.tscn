@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic_vehicle.gd" id="1_vehicle"]
+
+[sub_resource type="StandardMaterial3D" id="VehicleMaterial"]
+albedo_color = Color(0.82, 0.24, 0.12, 1)
+metallic = 0.15
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="VehicleMesh"]
+material = SubResource("VehicleMaterial")
+size = Vector3(1.8, 1.5, 4.2)
+
+[node name="TrafficVehicle" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("VehicleMesh")

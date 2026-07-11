@@ -1,0 +1,71 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/road_segment.gd" id="1_road"]
+
+[sub_resource type="StandardMaterial3D" id="RoadMaterial"]
+albedo_color = Color(0.12, 0.135, 0.15, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="LineMaterial"]
+albedo_color = Color(0.92, 0.86, 0.45, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="RoadMesh"]
+material = SubResource("RoadMaterial")
+size = Vector3(10.5, 0.2, 60)
+
+[sub_resource type="BoxMesh" id="LaneLineMesh"]
+material = SubResource("LineMaterial")
+size = Vector3(0.12, 0.025, 4)
+
+[sub_resource type="BoxMesh" id="EdgeLineMesh"]
+material = SubResource("LineMaterial")
+size = Vector3(0.18, 0.03, 60)
+
+[node name="RoadSegment" type="Node3D"]
+script = ExtResource("1_road")
+
+[node name="Road" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.15, 0)
+mesh = SubResource("RoadMesh")
+
+[node name="LeftEdge" type="MeshInstance3D" parent="."]
+position = Vector3(-5.15, -0.03, 0)
+mesh = SubResource("EdgeLineMesh")
+
+[node name="RightEdge" type="MeshInstance3D" parent="."]
+position = Vector3(5.15, -0.03, 0)
+mesh = SubResource("EdgeLineMesh")
+
+[node name="Dashes" type="Node3D" parent="."]
+
+[node name="L0A" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(-1.75, -0.03, -24)
+mesh = SubResource("LaneLineMesh")
+[node name="L0B" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(-1.75, -0.03, -12)
+mesh = SubResource("LaneLineMesh")
+[node name="L0C" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(-1.75, -0.03, 0)
+mesh = SubResource("LaneLineMesh")
+[node name="L0D" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(-1.75, -0.03, 12)
+mesh = SubResource("LaneLineMesh")
+[node name="L0E" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(-1.75, -0.03, 24)
+mesh = SubResource("LaneLineMesh")
+[node name="R0A" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(1.75, -0.03, -24)
+mesh = SubResource("LaneLineMesh")
+[node name="R0B" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(1.75, -0.03, -12)
+mesh = SubResource("LaneLineMesh")
+[node name="R0C" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(1.75, -0.03, 0)
+mesh = SubResource("LaneLineMesh")
+[node name="R0D" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(1.75, -0.03, 12)
+mesh = SubResource("LaneLineMesh")
+[node name="R0E" type="MeshInstance3D" parent="Dashes"]
+position = Vector3(1.75, -0.03, 24)
+mesh = SubResource("LaneLineMesh")

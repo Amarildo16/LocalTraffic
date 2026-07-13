@@ -39,10 +39,12 @@ func crash_feedback_active() -> bool:
 
 func update_values(
 	speed_mps: float, distance_m: float, near_misses: int, state_name: String,
-	active_traffic: int, available_traffic: int, pool_misses: int, seed_value: int
+	active_traffic: int, available_traffic: int, pool_misses: int, seed_value: int,
+	validation_diagnostic: String = ""
 ) -> void:
 	var frame_ms: float = 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)
 	var restart_text: String = "\nCRASHED — press R to restart" if state_name == "CRASHED" else ""
+	var diagnostic_text: String = "\n" + validation_diagnostic if not validation_diagnostic.is_empty() else ""
 	label.text = (
 		"LOCALTRAFFIC — M1.1 FEEL POC\n"
 		+ "FPS: %d  Frame: %.2f ms\n" % [Engine.get_frames_per_second(), frame_ms]
@@ -51,5 +53,6 @@ func update_values(
 		+ "Traffic active/free: %d/%d  Pool misses: %d\n" % [active_traffic, available_traffic, pool_misses]
 		+ "State: %s  Seed: %d\n" % [state_name, seed_value]
 		+ "W/Up accelerate  S/Down brake  A,D/Arrows steer  F9 near-miss setup  Esc quit"
+		+ diagnostic_text
 		+ restart_text
 	)

@@ -11,6 +11,10 @@ var pool: Array[TrafficVehicle] = []
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var next_spawn_offset_m: float = 0.0
 var pool_misses: int = 0
+var debug_request_count: int = 0
+var debug_status: String = ""
+var debug_vehicle: TrafficVehicle
+var debug_last_diagnostic: String = ""
 
 func initialize() -> void:
 	for child in get_children():
@@ -27,6 +31,9 @@ func reset_traffic() -> void:
 	rng.seed = config.random_seed
 	next_spawn_offset_m = 0.0
 	pool_misses = 0
+	debug_vehicle = null
+	debug_last_diagnostic = ""
+	debug_status = ""
 	for vehicle in pool:
 		vehicle.deactivate()
 	var count: int = mini(config.initial_active_traffic, pool.size())
@@ -45,13 +52,23 @@ func update_traffic(player_speed_mps: float, player_x: float, delta: float) -> v
 			vehicle.previous_z, vehicle.position.z
 		)
 		if collided:
-			vehicle.near_miss.invalidate()
+			vehicle.near_miss.invalidate("collision")
+			if config.debug_validation_instrumentation_enabled and vehicle == debug_vehicle:
+				debug_status = "F9 id=%d state=INVALID: %s" % [vehicle.activation_id, vehicle.near_miss.diagnostic]
+				print(debug_status)
 			collision_detected.emit(vehicle)
 			return
 		var scored: bool = vehicle.near_miss.update(
 			vehicle.previous_z, vehicle.position.z, absf(vehicle.position.x - player_x),
 			relative_speed, delta, false, config
 		)
+		if config.debug_validation_instrumentation_enabled and vehicle == debug_vehicle \
+				and vehicle.near_miss.diagnostic != debug_last_diagnostic:
+			debug_last_diagnostic = vehicle.near_miss.diagnostic
+			debug_status = "F9 id=%d state=%s: %s" % [
+				vehicle.activation_id, NearMissDetector.State.keys()[vehicle.near_miss.state], debug_last_diagnostic
+			]
+			print(debug_status)
 		if scored:
 			near_miss_scored.emit(vehicle)
 		if vehicle.position.z > config.traffic_despawn_distance_m:
@@ -81,29 +98,68 @@ func _spawn_vehicle_at(spawn_z: float) -> bool:
 	return true
 
 func request_debug_near_miss(player_x: float, player_speed_mps: float) -> bool:
+	debug_request_count += 1
+	debug_status = "F9 request received"
 	if not config.debug_near_miss_scenario_enabled:
+		debug_status = "F9 rejected: scenario disabled"
 		return false
 	var vehicle: TrafficVehicle = _available_vehicle()
 	if vehicle == null:
 		pool_misses += 1
+		debug_status = "F9 rejected: no pooled vehicle available"
 		return false
-	var nearest_lane: int = 0
-	var nearest_distance: float = INF
-	var found_lane: bool = false
-	for lane in config.lane_count:
-		var distance: float = absf(config.lane_center(lane) - player_x)
-		if distance < nearest_distance and lane_has_gap(lane, -config.debug_near_miss_spawn_distance_m, config.traffic_minimum_gap_m):
-			nearest_distance = distance
-			nearest_lane = lane
-			found_lane = true
-	if not found_lane:
+	var player_lane: int = nearest_lane_index(player_x, config)
+	var adjacent_lane: int = select_adjacent_debug_lane(player_lane, player_x, config, -config.debug_near_miss_spawn_distance_m)
+	if adjacent_lane < 0:
+		debug_status = "F9 rejected: no adjacent lane with a valid spawn gap"
 		return false
-	var scenario_speed: float = minf(config.traffic_min_speed_mps, maxf(player_speed_mps - config.near_miss_minimum_relative_speed_mps, 0.0))
+	var required_relative_speed: float = debug_required_relative_speed(config)
+	if player_speed_mps < required_relative_speed:
+		debug_status = "F9 rejected: accelerate above %.1f km/h" % (required_relative_speed * 3.6)
+		return false
+	var direction: float = signf(config.lane_center(adjacent_lane) - player_x)
+	var lateral_separation: float = debug_lateral_separation(config)
+	var scenario_x: float = player_x + direction * lateral_separation
+	var scenario_speed: float = maxf(player_speed_mps - required_relative_speed, 0.0)
 	vehicle.activate(
-		nearest_lane, config.lane_center(nearest_lane), -config.debug_near_miss_spawn_distance_m,
+		adjacent_lane, scenario_x, -config.debug_near_miss_spawn_distance_m,
 		scenario_speed, rng.randi_range(0, 3)
 	)
+	debug_vehicle = vehicle
+	debug_last_diagnostic = vehicle.near_miss.diagnostic
+	debug_status = "F9 pool selected: lane=%d x=%.2f z=%.1f rel=%.1f id=%d state=%s" % [
+		adjacent_lane, scenario_x, vehicle.position.z, required_relative_speed,
+		vehicle.activation_id, NearMissDetector.State.keys()[vehicle.near_miss.state]
+	]
+	if config.debug_validation_instrumentation_enabled:
+		print(debug_status)
 	return true
+
+func select_adjacent_debug_lane(player_lane: int, player_x: float, run_config: RunConfig, spawn_z: float) -> int:
+	var candidates: Array[int] = []
+	if player_lane > 0:
+		candidates.append(player_lane - 1)
+	if player_lane + 1 < run_config.lane_count:
+		candidates.append(player_lane + 1)
+	for lane in candidates:
+		var direction: float = signf(run_config.lane_center(lane) - player_x)
+		var target_x: float = player_x + direction * debug_lateral_separation(run_config)
+		if absf(target_x) <= run_config.road_half_width() - run_config.traffic_half_width_m \
+				and lane_has_gap(lane, spawn_z, run_config.traffic_minimum_gap_m):
+			return lane
+	return -1
+
+static func nearest_lane_index(player_x: float, run_config: RunConfig) -> int:
+	return clampi(roundi(player_x / run_config.lane_width_m + float(run_config.lane_count - 1) * 0.5), 0, run_config.lane_count - 1)
+
+static func debug_lateral_separation(run_config: RunConfig) -> float:
+	var collision_extent: float = run_config.player_half_width_m + run_config.traffic_half_width_m
+	return lerpf(collision_extent, run_config.near_miss_lateral_threshold_m, 0.5)
+
+static func debug_required_relative_speed(run_config: RunConfig) -> float:
+	var zone_traversal_speed: float = (2.0 * run_config.near_miss_longitudinal_threshold_m) \
+		/ maxf(run_config.near_miss_timeout_s, 0.001)
+	return maxf(run_config.near_miss_minimum_relative_speed_mps, zone_traversal_speed * 1.1)
 
 func _available_vehicle() -> TrafficVehicle:
 	for vehicle in pool:

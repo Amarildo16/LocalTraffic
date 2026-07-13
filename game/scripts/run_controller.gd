@@ -37,7 +37,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("debug_near_miss_scenario") and config.debug_near_miss_scenario_enabled:
 		var requested: bool = traffic_manager.request_debug_near_miss(motorcycle.position.x, motorcycle.forward_speed_mps)
-		debug_overlay.show_feedback("NEAR-MISS SCENARIO REQUESTED" if requested else "NEAR-MISS REQUEST UNAVAILABLE", 1.0)
+		var message: String = "F9 RECEIVED — NEAR-MISS VEHICLE ACTIVE" if requested else traffic_manager.debug_status
+		debug_overlay.show_feedback(message, config.debug_near_miss_confirmation_duration_s)
 	var steer_axis: float = Input.get_axis("steer_left", "steer_right")
 	motorcycle.simulate(delta, Input.is_action_pressed("accelerate"), Input.is_action_pressed("brake"), steer_axis)
 	var speed: float = motorcycle.forward_speed_mps
@@ -78,7 +79,8 @@ func _update_overlay() -> void:
 	debug_overlay.update_values(
 		motorcycle.forward_speed_mps, distance_m, near_miss_count,
 		RunState.keys()[run_state], traffic_manager.active_count(),
-		traffic_manager.available_count(), traffic_manager.pool_misses, config.random_seed
+		traffic_manager.available_count(), traffic_manager.pool_misses, config.random_seed,
+		traffic_manager.debug_status if config.debug_validation_instrumentation_enabled else ""
 	)
 
 static func accumulate_distance(current_distance: float, speed_mps: float, delta: float) -> float:

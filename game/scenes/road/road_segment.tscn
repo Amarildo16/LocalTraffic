@@ -38,6 +38,15 @@ size = Vector3(0.16, 1.2, 0.16)
 [node name="RoadSegment" type="Node3D"]
 script = ExtResource("1_road")
 
+[node name="BoundaryLabel" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 2.5, -29)
+text = "segment boundary"
+font_size = 32
+outline_size = 6
+billboard = 1
+no_depth_test = true
+
 [node name="Road" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.15, 0)
 mesh = SubResource("RoadMesh")

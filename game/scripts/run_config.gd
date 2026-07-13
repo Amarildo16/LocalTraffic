@@ -21,6 +21,8 @@ extends Resource
 @export var road_width_m: float = 10.5
 @export var road_segment_length_m: float = 60.0
 @export var road_segment_count: int = 5
+@export var road_recycle_margin_m: float = 1.0
+@export var debug_road_boundaries_enabled: bool = false
 
 @export_group("Traffic")
 @export var traffic_pool_size: int = 12
@@ -37,7 +39,7 @@ extends Resource
 @export var maximum_closing_speed_mps: float = 35.0
 
 @export_group("Near Miss")
-@export var near_miss_lateral_threshold_m: float = 1.55
+@export var near_miss_lateral_threshold_m: float = 1.70
 @export var near_miss_longitudinal_threshold_m: float = 5.0
 @export var near_miss_minimum_relative_speed_mps: float = 4.0
 @export var near_miss_timeout_s: float = 2.0
@@ -61,6 +63,8 @@ extends Resource
 @export var near_miss_feedback_duration_s: float = 0.7
 @export var debug_near_miss_scenario_enabled: bool = true
 @export var debug_near_miss_spawn_distance_m: float = 42.0
+@export var debug_near_miss_confirmation_duration_s: float = 2.5
+@export var debug_validation_instrumentation_enabled: bool = false
 @export var environment_fog_enabled: bool = true
 @export var environment_fog_density: float = 0.008
 @export var procedural_audio_enabled: bool = false
